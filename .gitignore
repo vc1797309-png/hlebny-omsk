@@ -3,6 +3,7 @@
 # compiled output
 dist
 build/
+/generated-artifacts/
 tmp
 out-tsc
 *.tsbuildinfo
