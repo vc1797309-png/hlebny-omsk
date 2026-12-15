@@ -1,8 +1,10 @@
 Options -Indexes
 RewriteEngine On
 
-# Route API calls through the PHP front controller on Apache shared hosting.
-RewriteRule ^api(?:/.*)?$ api/router.php [QSA,L]
+# Keep the front controller directly executable and route API paths through it.
+# A plain prefix avoids unnecessary regex features on shared Apache hosts.
+RewriteRule ^api/router\.php$ - [L]
+RewriteRule ^api/.*$ api/router.php [QSA,L]
 
 # Serve existing files as-is; send application routes to the React entry point.
 RewriteCond %{REQUEST_FILENAME} -f [OR]
