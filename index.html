@@ -1,6 +1,26 @@
 <!DOCTYPE html>
 <html lang="ru">
   <head>
+    <script>
+      (function () {
+        var pathname = window.location.pathname || "/";
+        var routeSuffix = /\/(?:products\/[^/]+|account\/login|catalog|cart|checkout|order-success|reserve|account|admin)\/?$/;
+        var match = pathname.match(routeSuffix);
+        var basePath;
+        if (match && typeof match.index === "number") {
+          basePath = pathname.slice(0, match.index) + "/";
+        } else if (pathname.endsWith("/")) {
+          basePath = pathname;
+        } else {
+          basePath = pathname.slice(0, pathname.lastIndexOf("/") + 1) || "/";
+        }
+        if (!basePath.startsWith("/")) basePath = "/" + basePath;
+        var base = document.createElement("base");
+        base.href = basePath;
+        document.head.appendChild(base);
+        window.__HLEBNY_BASE_PATH__ = basePath;
+      })();
+    </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#fbf7ed" />
@@ -18,7 +38,7 @@
     <meta name="twitter:title" content="Пекарни Омска — Хлебный Омск" />
     <meta name="twitter:description" content="Ремесленный хлеб, свежая выпечка и торты в трёх районах Омска." />
     <meta name="twitter:image" content="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&amp;fit=crop&amp;w=1200&amp;q=78" />
-    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="preconnect" href="https://images.unsplash.com" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

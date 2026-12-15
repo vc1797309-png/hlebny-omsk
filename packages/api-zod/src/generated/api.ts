@@ -217,7 +217,8 @@ export const LoginBakeryCustomerResponse = zod.object({
  * @summary Демонстрационный вход клиента или администратора
  */
 export const LoginBakeryDemoBody = zod.object({
-  "role": zod.enum(['customer', 'admin'])
+  "role": zod.enum(['customer', 'admin']),
+  "password": zod.string().optional().describe('Обязателен для демо-входа администратора и сверяется с ADMIN_PASSWORD на сервере.')
 })
 
 export const LoginBakeryDemoResponse = zod.object({

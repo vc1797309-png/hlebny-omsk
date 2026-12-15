@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
-const outputDir = path.resolve(scriptDir, "../dist/public");
+const outputDir = path.resolve(scriptDir, "../dist");
 const siteUrl = process.env.VITE_PUBLIC_SITE_URL?.trim();
 
 if (!siteUrl) {

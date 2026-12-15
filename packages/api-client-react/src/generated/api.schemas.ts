@@ -176,6 +176,8 @@ export interface LoginInput {
 
 export interface DemoLoginInput {
   role: UserRole;
+  /** Обязателен для демо-входа администратора и сверяется с ADMIN_PASSWORD на сервере. */
+  password?: string;
 }
 
 export interface ProfileUpdate {

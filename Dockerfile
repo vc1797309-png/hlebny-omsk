@@ -1,52 +1,38 @@
-# syntax=docker/dockerfile:1.7
-
-ARG NODE_VERSION=24
-
-FROM node:${NODE_VERSION}-bookworm-slim AS base
-WORKDIR /app
-ENV PNPM_HOME="/pnpm"
-ENV PATH="${PNPM_HOME}:${PATH}"
-ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+# Build the React/Vite site from the workspace root, then serve it with Apache/PHP.
+FROM node:24-bookworm-slim AS frontend-build
+WORKDIR /workspace
 RUN corepack enable
-
-# Install dependencies before copying source so dependency layers are reusable.
-FROM base AS dependencies
-COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
-COPY packages/api-client-react/package.json ./packages/api-client-react/package.json
-COPY packages/api-server/package.json ./packages/api-server/package.json
-COPY packages/api-zod/package.json ./packages/api-zod/package.json
-COPY packages/db/package.json ./packages/db/package.json
-RUN pnpm install --frozen-lockfile
-
-FROM dependencies AS build
 COPY . .
-ARG VITE_PUBLIC_SITE_URL
+RUN pnpm install --frozen-lockfile
+ARG VITE_PUBLIC_SITE_URL=
 ENV VITE_PUBLIC_SITE_URL=${VITE_PUBLIC_SITE_URL}
-ENV PORT=8080
-ENV BASE_PATH=/
-RUN pnpm run build
-RUN pnpm --filter @workspace/api-server run build
+RUN if [ -f artifacts/hlebny-omsk/package.json ]; then \
+      pnpm --filter @workspace/hlebny-omsk run build; \
+    else \
+      pnpm run build; \
+    fi \
+  && mkdir -p /package \
+  && if [ -d artifacts/hlebny-omsk/dist ]; then \
+       cp -a artifacts/hlebny-omsk/dist/. /package/; \
+     else \
+       cp -a dist/. /package/; \
+     fi
 
-# Install only production dependencies for the API in the final image.
-FROM base AS production-dependencies
-COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
-COPY packages/api-client-react/package.json ./packages/api-client-react/package.json
-COPY packages/api-server/package.json ./packages/api-server/package.json
-COPY packages/api-zod/package.json ./packages/api-zod/package.json
-COPY packages/db/package.json ./packages/db/package.json
-RUN pnpm install --prod --frozen-lockfile --filter '@workspace/api-server...'
+FROM php:8.2-apache
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends libonig-dev \
+  && docker-php-ext-install pdo_mysql mbstring \
+  && rm -rf /var/lib/apt/lists/* \
+  && a2enmod rewrite \
+  && sed -ri 's/^Listen 80$/Listen 8080/' /etc/apache2/ports.conf \
+  && sed -ri 's/<VirtualHost \*:80>/<VirtualHost *:8080>/' /etc/apache2/sites-available/000-default.conf
 
-FROM node:${NODE_VERSION}-bookworm-slim AS runtime
-WORKDIR /app
-ENV NODE_ENV=production
+COPY --from=frontend-build /package/ /var/www/html/
+RUN chown -R www-data:www-data /var/www/html/uploads \
+  && find /var/www/html/uploads -type d -exec chmod 755 {} \;
+
 ENV PORT=8080
-ENV STATIC_DIR=/app/public
-COPY --from=production-dependencies --chown=node:node /app/node_modules ./node_modules
-COPY --from=production-dependencies --chown=node:node /app/packages ./packages
-COPY --from=build --chown=node:node /app/packages/api-server/dist ./packages/api-server/dist
-COPY --from=build --chown=node:node /app/dist/public ./public
-USER node
 EXPOSE 8080
-HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
-  CMD ["node", "-e", "fetch('http://127.0.0.1:8080/api/healthz').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
-CMD ["node", "--enable-source-maps", "packages/api-server/dist/index.mjs"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+  CMD ["php", "-r", "$r=@file_get_contents('http://127.0.0.1:8080/api/hlebny/health'); exit($r===false?1:0);"]
+CMD ["apache2-foreground"]

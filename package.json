@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "vite --config vite.config.ts --host 0.0.0.0",
-    "build": "vite build --config vite.config.ts && node scripts/generate-seo-assets.mjs",
+    "build": "BASE_PATH=./ PORT=19856 vite build --config vite.config.ts && node scripts/generate-seo-assets.mjs && node scripts/package-shared-hosting.mjs",
     "serve": "vite preview --config vite.config.ts --host 0.0.0.0",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },

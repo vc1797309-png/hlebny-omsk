@@ -1,62 +1,16 @@
-# See https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
+# Runtime secrets and local environment files.
+/api/config.php
+/.env
+/.env.*
+!/.env.example
 
-# compiled output
-dist
-build/
-/generated-artifacts/
-tmp
-out-tsc
+# User-uploaded images are local runtime data; retain the directory guards.
+/uploads/*
+!/uploads/.htaccess
+!/uploads/.gitkeep
+
+# Local build and dependency output is not ignored: dist/ is committed for Beget.
+/node_modules/
+/.cache/
+/packages/*/dist/
 *.tsbuildinfo
-.expo
-.expo-shared
-.next
-.turbo
-.svelte-kit
-.nuxt
-.output
-.vercel
-
-# dependencies
-node_modules
-
-# IDEs and editors
-/.idea
-.project
-.classpath
-.c9/
-*.launch
-.settings/
-*.sublime-workspace
-
-# IDE - VSCode
-.vscode/*
-!.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
-!.vscode/extensions.json
-
-# misc
-/.sass-cache
-/connect.lock
-coverage/
-/libpeerconnection.log
-npm-debug.log
-yarn-error.log
-testem.log
-/typings
-
-# System Files
-.DS_Store
-Thumbs.db
-
-.cursor/rules/nx-rules.mdc
-.github/instructions/nx.instructions.md
-
-# Replit
-.cache/
-.local/
-
-# Локальные переменные окружения; пример конфигурации можно хранить в репозитории.
-.env
-.env.*
-!.env.example

@@ -93,7 +93,8 @@ function Router() {
 }
 
 function App() {
-  return <QueryClientProvider client={queryClient}><TooltipProvider><WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}><CartProvider><Router/></CartProvider></WouterRouter><Toaster/></TooltipProvider></QueryClientProvider>;
+  const runtimeBase = window.__HLEBNY_BASE_PATH__ || import.meta.env.BASE_URL;
+  return <QueryClientProvider client={queryClient}><TooltipProvider><WouterRouter base={runtimeBase.replace(/\/$/, "")}><CartProvider><Router/></CartProvider></WouterRouter><Toaster/></TooltipProvider></QueryClientProvider>;
 }
 
 export default App;
