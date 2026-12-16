@@ -7,6 +7,7 @@
 - Frontend: React, Vite, Tailwind CSS.
 - Backend: чистый PHP 8.1+; JSON API расположен в `api/`.
 - Database: MySQL/MariaDB через PDO и подготовленные выражения.
+- Фотографии хлеба и товаров хранятся в локальных WebP-файлах `public/images/products/`; предпросмотр не требует доступности внешнего image CDN.
 - Корзина и временный чек остаются в `localStorage` / `sessionStorage`.
 - Существующая Replit PostgreSQL-база не экспортируется в MySQL этим пакетом и остаётся нетронутой; SQL-дамп создаёт отдельную MySQL-схему с демонстрационными товарами.
 

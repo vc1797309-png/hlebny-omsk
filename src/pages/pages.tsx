@@ -22,6 +22,7 @@ import {
   useListBakeryAdminReservations, getListBakeryAdminReservationsQueryKey, useUpdateBakeryReservationStatus,
   type Product, type ProductInput, type ProductTag, type OrderCreateResult, type BakeryReservation,
 } from "@workspace/api-client-react";
+import { bakeryFallbackImage, bakeryHeroImage, bakeryImageUrl, bakeryStoryImage } from "@/lib/bakery-images";
 import { applyPageSeo, metaDescription, setPageStructuredData } from "@/lib/seo";
 
 type CartLine = { product: Product; quantity: number };
@@ -36,22 +37,12 @@ const money = (amount: number) => `${new Intl.NumberFormat("ru-RU").format(amoun
 const categoryLabel = (category: string) => ({bread:"Ремесленный хлеб",bakery:"Свежая выпечка",cakes:"Торты на заказ",desserts:"Десерты и пирожные",drinks:"Напитки"}[category]||category);
 const orderStatusLabel = (status: string) => ({accepted:"Принят",baking:"Готовится",ready:"Готов к выдаче",completed:"Выдан",cancelled:"Отменён"}[status]||status);
 const reservationStatusLabel = (status: string) => ({pending:"Ожидает",confirmed:"Подтверждена",cancelled:"Отменена",completed:"Завершена"}[status]||status);
-const imageFallback = "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=900&q=80";
-function imageAtWidth(source: string, width: number, quality = 72) {
-  try {
-    const url = new URL(source);
-    if (url.hostname !== "images.unsplash.com") return source;
-    url.searchParams.set("auto", "format");
-    url.searchParams.set("fit", "crop");
-    url.searchParams.set("w", String(width));
-    url.searchParams.set("q", String(quality));
-    return url.toString();
-  } catch {
-    return source;
-  }
+const imageFallback = bakeryFallbackImage;
+function imageAtWidth(source: string, _width: number, _quality = 72) {
+  return bakeryImageUrl(source);
 }
-function imageSrcSet(source: string, widths: number[], quality = 72) {
-  return widths.map((width) => `${imageAtWidth(source, width, quality)} ${width}w`).join(", ");
+function imageSrcSet(source: string, _widths: number[], _quality = 72) {
+  return `${bakeryImageUrl(source)} 900w`;
 }
 const useBakery = () => {
   const queryClient = useQueryClient();
@@ -139,11 +130,11 @@ export function HomePage() {
   const stores = highlights.data?.stores ?? [];
   const products = highlights.data?.products ?? [];
   return <>
-    <section className="hero"><div className="hero-image"><picture><source media="(max-width: 650px)" srcSet="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=768&q=70"/><source media="(max-width: 1100px)" srcSet="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1280&q=75"/><img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1440&q=76" alt="Ремесленный хлеб из пекарни в Омске" width="1440" height="900" fetchPriority="high" decoding="async"/></picture></div><div className="container-page"><div className="hero-content fade-up"><span className="eyebrow">Своя пекарня в каждом районе</span><h1 className="serif">Хлеб, который<br/>ждут дома.</h1><p>Тёплый хлеб, румяные пироги и торты для важных встреч. Печём каждое утро в Омске.</p><div className="mt-8 flex flex-wrap gap-3"><Link href="/catalog" className="button" data-testid="button-hero-catalog">Выбрать к столу <ArrowRight size={16}/></Link><Link href="/reserve" className="button ghost border-[#d6b98f] text-[#fff4df] hover:text-[#57372a]" data-testid="button-hero-reserve">Заказать торт</Link></div></div></div></section>
+    <section className="hero"><div className="hero-image"><img src={bakeryHeroImage} alt="Ремесленный хлеб из пекарни в Омске" width="1440" height="900" fetchPriority="high" decoding="async"/></div><div className="container-page"><div className="hero-content fade-up"><span className="eyebrow">Своя пекарня в каждом районе</span><h1 className="serif">Хлеб, который<br/>ждут дома.</h1><p>Тёплый хлеб, румяные пироги и торты для важных встреч. Печём каждое утро в Омске.</p><div className="mt-8 flex flex-wrap gap-3"><Link href="/catalog" className="button" data-testid="button-hero-catalog">Выбрать к столу <ArrowRight size={16}/></Link><Link href="/reserve" className="button ghost border-[#d6b98f] text-[#fff4df] hover:text-[#57372a]" data-testid="button-hero-reserve">Заказать торт</Link></div></div></div></section>
     <section className="section"><div className="container-page"><div className="section-head"><div><span className="eyebrow">Сегодня особенно хорошо</span><h2 className="serif">Любимое из печи</h2></div><Link href="/catalog" className="text-link flex items-center gap-2 text-sm font-bold" data-testid="link-all-products">Весь каталог <ArrowRight size={15}/></Link></div>
       {highlights.isLoading ? <LoadingGrid/> : highlights.isError ? <QueryError retry={() => void highlights.refetch()}/> : products.length ? <div className="product-grid">{products.slice(0,4).map((product) => <ProductCard key={product.id} product={product}/>)}</div> : <div className="empty-state"><h2>Витрина скоро наполнится</h2><p>А пока загляните в каталог чуть позже.</p><Link href="/catalog" className="button small mt-4">Открыть каталог</Link></div>}
     </div></section>
-    <section className="feature-band"><div className="container-page feature-inner section"><div className="feature-copy"><span className="eyebrow">Не торопим тесто</span><h2 className="serif">Хороший хлеб<br/>начинается с утра.</h2><p>Мы замешиваем тесто небольшими партиями и даём ему время. Поэтому у каждой буханки свой характер, а у вашего завтрака — хороший повод начаться.</p><Link href="/catalog" className="button mt-4" data-testid="button-story-catalog">Найти свой хлеб <ArrowRight size={16}/></Link></div><div className="feature-image"><img src="https://images.unsplash.com/photo-1530610476181-d83430b64dcd?auto=format&fit=crop&w=800&q=75" alt="Свежая выпечка в пекарне Омска" width="800" height="600" loading="lazy" decoding="async"/></div></div></section>
+    <section className="feature-band"><div className="container-page feature-inner section"><div className="feature-copy"><span className="eyebrow">Не торопим тесто</span><h2 className="serif">Хороший хлеб<br/>начинается с утра.</h2><p>Мы замешиваем тесто небольшими партиями и даём ему время. Поэтому у каждой буханки свой характер, а у вашего завтрака — хороший повод начаться.</p><Link href="/catalog" className="button mt-4" data-testid="button-story-catalog">Найти свой хлеб <ArrowRight size={16}/></Link></div><div className="feature-image"><img src={imageAtWidth(products.find((product) => product.category === "bread")?.imageUrl || bakeryStoryImage, 800)} alt="Свежая выпечка в пекарне Омска" width="800" height="600" loading="eager" decoding="async"/></div></div></section>
     <section className="section" id="stores"><div className="container-page"><div className="section-head"><div><span className="eyebrow">Недалеко от дома</span><h2 className="serif">Наши пекарни</h2></div><span className="pill"><MapPin size={14}/> Омск</span></div>
       {highlights.isLoading ? <div className="grid gap-3 md:grid-cols-3">{[1,2,3].map((i)=><div className="h-40 animate-pulse bg-[#eee2ce]" key={i}/>)}</div> : highlights.isError ? <QueryError retry={() => void highlights.refetch()}/> : stores.length ? <div className="store-grid">{stores.map((store) => <article key={store.id} className="store-card" data-testid={`card-store-${store.id}`}><h3>{store.name}</h3><p>{store.district} · {store.address}</p><p className="flex items-center gap-2"><Clock3 size={14}/>{store.hours}</p><a href={`tel:${store.phone}`} className="flex items-center gap-2 text-sm font-bold text-[#96533a]"><Phone size={14}/>{store.phone}</a></article>)}</div> : <div className="empty-state">Список адресов скоро появится.</div>}
     </div></section>

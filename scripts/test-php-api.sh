@@ -134,7 +134,7 @@ status="$(request PATCH "/hlebny/admin/orders/$ORDER_ID/status" "$TMP_DIR/respon
 expect_status 200 "$status" 'администратор меняет статус заказа'
 assert_json "$TMP_DIR/response.json" '$d["status"] === "baking"' 'новый статус возвращён клиенту'
 
-product_body='{"name":"Тестовая булочка","slug":"api-test-bun","category":"bakery","price":150,"weightGrams":80,"caloriesPer100":260,"ingredients":"Мука, масло","tags":["bestseller"],"imageUrl":"https://images.unsplash.com/photo-1530610476181-d83430b64dcd","popularity":1,"isAvailable":true}'
+product_body='{"name":"Тестовая булочка","slug":"api-test-bun","category":"bakery","price":150,"weightGrams":80,"caloriesPer100":260,"ingredients":"Мука, масло","tags":["bestseller"],"imageUrl":"./images/products/classic-croissant.webp","popularity":1,"isAvailable":true}'
 status="$(request POST '/hlebny/admin/products' "$TMP_DIR/response.json" "$ADMIN_COOKIE" "$product_body")"
 expect_status 201 "$status" 'администратор добавляет товар'
 PRODUCT_ID="$(php -r '$d=json_decode(file_get_contents($argv[1]),true); echo $d["id"] ?? "";' "$TMP_DIR/response.json")"

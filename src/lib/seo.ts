@@ -1,3 +1,5 @@
+import { bakeryFallbackImage } from "./bakery-images";
+
 type PageSeo = {
   title: string;
   description: string;
@@ -7,8 +9,7 @@ type PageSeo = {
   ogType?: "website" | "product";
 };
 
-const defaultImage =
-  "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=78";
+const defaultImage = bakeryFallbackImage;
 const publicSiteUrl = (import.meta.env.VITE_PUBLIC_SITE_URL || "").replace(/\/+$/, "");
 
 function setMeta(selector: string, attribute: "name" | "property", key: string, content: string) {
