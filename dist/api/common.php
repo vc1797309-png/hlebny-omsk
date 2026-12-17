@@ -192,6 +192,27 @@ function hlebny_iso_date(mixed $value): ?string
     }
 }
 
+function hlebny_local_image_url(string $source): string
+{
+    if (parse_url($source, PHP_URL_HOST) !== 'images.unsplash.com') {
+        return $source;
+    }
+
+    $imageName = basename((string) parse_url($source, PHP_URL_PATH));
+    if (!preg_match('/\Aphoto-[A-Za-z0-9-]+\z/', $imageName)) {
+        return $source;
+    }
+
+    $fileName = $imageName . '.webp';
+    $projectPublicPath = dirname(__DIR__) . '/public/assets/' . $fileName;
+    $deployedPublicPath = dirname(__DIR__) . '/assets/' . $fileName;
+    if (is_file($projectPublicPath) || is_file($deployedPublicPath)) {
+        return './assets/' . $fileName;
+    }
+
+    return $source;
+}
+
 function hlebny_product(array $row): array
 {
     return [
@@ -204,7 +225,7 @@ function hlebny_product(array $row): array
         'caloriesPer100' => (int) $row['calories_per_100'],
         'ingredients' => (string) $row['ingredients'],
         'tags' => hlebny_decode_json($row['tags']),
-        'imageUrl' => (string) $row['image_url'],
+        'imageUrl' => hlebny_local_image_url((string) $row['image_url']),
         'popularity' => (int) $row['popularity'],
         'isAvailable' => (bool) $row['is_available'],
         'createdAt' => hlebny_iso_date($row['created_at']) ?? gmdate('Y-m-d\TH:i:s\Z'),

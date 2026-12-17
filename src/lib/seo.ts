@@ -1,5 +1,3 @@
-import { bakeryFallbackImage } from "./bakery-images";
-
 type PageSeo = {
   title: string;
   description: string;
@@ -9,8 +7,16 @@ type PageSeo = {
   ogType?: "website" | "product";
 };
 
-const defaultImage = bakeryFallbackImage;
+const defaultImage = "./assets/photo-1509440159596-0249088772ff.webp";
 const publicSiteUrl = (import.meta.env.VITE_PUBLIC_SITE_URL || "").replace(/\/+$/, "");
+
+function absoluteImageUrl(source: string) {
+  try {
+    return new URL(source, publicSiteUrl || document.baseURI).toString();
+  } catch {
+    return source;
+  }
+}
 
 function setMeta(selector: string, attribute: "name" | "property", key: string, content: string) {
   let element = document.head.querySelector<HTMLMetaElement>(selector);
@@ -40,7 +46,7 @@ function setPageJsonLd(value: Record<string, unknown> | null) {
 
 export function applyPageSeo(page: PageSeo) {
   const path = page.path.startsWith("/") ? page.path : `/${page.path}`;
-  const image = page.image || defaultImage;
+  const image = absoluteImageUrl(page.image || defaultImage);
   document.title = page.title;
   document.documentElement.lang = "ru";
   setMeta('meta[name="description"]', "name", "description", page.description);
